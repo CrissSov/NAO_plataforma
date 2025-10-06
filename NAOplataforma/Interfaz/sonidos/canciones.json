@@ -1,0 +1,5 @@
+[
+  { "id": 1, "titulo": "Rock with you", "autor": "Michael Jackson", "archivo": "sonidos/rock_with_you.mp3" },
+  { "id": 2, "titulo": "Uptown Funk", "autor": "Mark Ronson ft. Bruno Mars", "archivo": "sonidos/uptown_funk.mp3" },
+  { "id": 3, "titulo": "Despacito", "autor": "Luis Fonsi", "archivo": "sonidos/despacito.mp3" }
+]
