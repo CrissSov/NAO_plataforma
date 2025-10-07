@@ -12,7 +12,7 @@ from naoqi import ALProxy
 
 # === Configuración del robot ===
 ROBOT_IP = "localhost"   # Cambia por la IP real del NAO
-PORT = 54417             # Puerto de conexión
+PORT = 60648             # Puerto de conexión
 
 # === Cargar ejercicios desde JSON ===
 with open("../actualizar robot/comportamientos.json", "r") as f:
@@ -36,7 +36,11 @@ frases = [
     "Muy bien, sigue así.",
     "¡Excelente trabajo!",
     "Vas genial.",
-    "Eres increíble."
+    "Vamos, un poco más",
+    "Ánimo, que tú puedes",
+    "Así se hace",
+    "Recuerda mantener una buena postura"
+
 ]
 
 
@@ -161,7 +165,7 @@ def detener_programa_imitacion():
                 tts = ALProxy("ALTextToSpeech", ROBOT_IP, PORT)
 
                 despedida = basicos[2]  # tercer behavior en tu lista
-                tts.say("Ha sido una gran sesión. Vamos a relajarnos.")
+                
 
                 if bm.isBehaviorInstalled(despedida):
                     if bm.isBehaviorRunning(despedida):
@@ -175,7 +179,7 @@ def detener_programa_imitacion():
 
                 # Sentar al robot al final
                 pm.goToPosture("Sit", 0.5)
-                tts.say("Sesión finalizada. ¡Hasta pronto!")
+                #tts.say("Sesión finalizada. ¡Hasta pronto!")
                 print("=== Robot sentado y sesión finalizada ===")
 
             except Exception as e:

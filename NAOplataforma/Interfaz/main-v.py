@@ -1,10 +1,12 @@
 # -*- coding: utf-8 -*-
+import os
 import Tkinter as tk
 import tkMessageBox
 import json
 import threading
 import tkFont
 from PIL import Image, ImageTk
+import pygame
 from InterfazPrueba import (agregar_ejercicio, remover_ejercicio, mostrar_rutina,
                       generar_rutina_default, ejecutar_sesion,
                       ejecutar_programa_imitacion, detener_programa_imitacion)
@@ -79,28 +81,28 @@ except IOError:
 frame_rutina = tk.Frame(root, bg="#DFE4ED")
 
 titulo_label = tk.Label(frame_rutina, text="Configura tu rutina de hoy",
-                        font=("Arial", 24, "bold"), bg="#f9f9f9")
-titulo_label.pack(pady=40)
+                        font=("Arial", 18, "bold"), bg="#f9f9f9")
+titulo_label.pack(pady=25)
 
 tk.Label(frame_rutina, text="Tiempo total de rutina (minutos):",
-         font=("Arial", 24), bg="#f9f9f9").pack()
+         font=("Arial", 16), bg="#f9f9f9").pack()
 tiempo_total_var = tk.IntVar(value=5)
 tk.Spinbox(frame_rutina, from_=1, to=120, textvariable=tiempo_total_var,
-           font=("Arial", 12), width=5).pack(pady=15)
-#==contender dividio en dos partes
+           font=("Arial", 10), width=5).pack(pady=10)
+
+#==contenedor dividido en dos partes
 contenedor_rutina = tk.Frame(frame_rutina, bg="#f9f9f9")
-contenedor_rutina.pack(fill="both", expand=True, padx=20, pady=10)
+contenedor_rutina.pack(fill="both", expand=True, padx=15, pady=8)
+
 # Frame izquierdo (lista ejercicios)
-frame_izq_rutina= tk.Frame(contenedor_rutina, bg="#f9f9f9")
-frame_izq_rutina.pack(side="left", fill="both", expand=True, padx=10, pady=10)
+frame_izq_rutina = tk.Frame(contenedor_rutina, bg="#f9f9f9")
+frame_izq_rutina.pack(side="left", fill="both", expand=True, padx=8, pady=8)
+
 canvas = tk.Canvas(frame_izq_rutina, bg="#f9f9f9", highlightthickness=0)
 scrollbar = tk.Scrollbar(frame_izq_rutina, orient="vertical", command=canvas.yview)
 scrollable_frame = tk.Frame(canvas, bg="#f9f9f9")
 
-scrollable_frame.bind(
-    "<Configure>",
-    lambda e: canvas.configure(scrollregion=canvas.bbox("all"))
-)
+scrollable_frame.bind("<Configure>", lambda e: canvas.configure(scrollregion=canvas.bbox("all")))
 
 canvas.create_window((0, 0), window=scrollable_frame, anchor="nw")
 canvas.configure(yscrollcommand=scrollbar.set)
@@ -108,33 +110,38 @@ canvas.configure(yscrollcommand=scrollbar.set)
 canvas.pack(side="left", fill="both", expand=True)
 scrollbar.pack(side="right", fill="y")
 
-# Lista ejercicios
+# --- Lista de ejercicios ---
 for ejercicio in ejercicios:
-    frame = tk.Frame(scrollable_frame, bd=2, relief="groove", padx=8, pady=10, bg="#e6e6e6")
-    frame.pack(fill="x", padx=8, pady=4)
+    frame = tk.Frame(scrollable_frame, bd=2, relief="groove", padx=6, pady=8, bg="#e6e6e6")
+    frame.pack(fill="x", padx=6, pady=3)
 
-    tk.Label(frame, text=ejercicio["nombre"], font=("Arial", 16, "bold"),
-             bg="#e6e6e6").grid(row=0, column=0, sticky="w")
-    tk.Label(frame, text=ejercicio["descripcion"], width=16, anchor="w",
-             bg="white", relief="solid").grid(row=0, column=1, padx=10, sticky="w")
+    # nombre del ejercicio
+    tk.Label(frame, text=ejercicio["nombre"], font=("Arial", 14, "bold"),
+             bg="#e6e6e6").grid(row=0, column=0, sticky="w", padx=5, pady=2)
 
-    spin = tk.Spinbox(frame, from_=1, to=20, width=5)
-    spin.grid(row=1, column=0, sticky="w")
+    # descripción más larga
+    tk.Label(frame, text=ejercicio["descripcion"], width=30, anchor="w",
+             bg="white", relief="solid", font=("Arial", 10), wraplength=300, justify="left").grid(row=0, column=1, padx=10, sticky="w")
+
+    # spinbox y botón alineados en la misma fila
+    spin = tk.Spinbox(frame, from_=1, to=20, width=4, font=("Arial", 10))
+    spin.grid(row=1, column=0, sticky="w", padx=5, pady=4)
 
     tk.Button(frame, text="Agregar", bg="#2d89ef", fg="white",
+              font=("Arial", 10, "bold"),
               command=lambda e=ejercicio, s=spin: agregar_ejercicio(e, int(s.get()), listbox, rutina)
-              ).grid(row=1, column=2, padx=10)
+              ).grid(row=1, column=1, sticky="e", padx=10, pady=4)
 
-# Frame derecho (lista seleccionados)
+    frame.grid_columnconfigure(1, weight=1)  # hace que la columna derecha se expanda para alinear bien los botones
 
-# Lista seleccionados
-frame_der_rutina = tk.Frame(contenedor_rutina, bd=2, relief="ridge", padx=10, pady=10, bg="#f0f0f0")
-frame_der_rutina.pack(fill="both", expand=True, padx=10, pady=10)
+# --- Frame derecho (lista seleccionados) ---
+frame_der_rutina = tk.Frame(contenedor_rutina, bd=2, relief="ridge", padx=8, pady=8, bg="#f0f0f0")
+frame_der_rutina.pack(fill="both", expand=True, padx=8, pady=8)
 
-tk.Label(frame_der_rutina, text="Rutina seleccionada:", font=("Arial", 24, "bold"),
+tk.Label(frame_der_rutina, text="Rutina seleccionada:", font=("Arial", 16, "bold"),
          bg="#f0f0f0").pack(anchor="w")
 
-listbox = tk.Listbox(frame_der_rutina, width=50, height=8)
+listbox = tk.Listbox(frame_der_rutina, width=50, height=8, font=("Arial", 10))
 listbox.pack(pady=5)
 
 btns = tk.Frame(frame_der_rutina, bg="#f0f0f0")
@@ -142,9 +149,8 @@ btns.pack()
 
 # Label temporizador (para rutina personalizada)
 temporizador_label = tk.Label(frame_rutina, text="Tiempo restante: 00:00",
-                              font=("Arial", 24, "bold"), bg="#f9f9f9", fg="black")
-temporizador_label.pack(pady=10)
-
+                              font=("Arial", 16, "bold"), bg="#f9f9f9", fg="black")
+temporizador_label.pack(pady=8)
 
 #---Frame para selecciona cancion
 frame_cancion = tk.Frame(root, bg="#f9f9f9")
@@ -183,11 +189,23 @@ for c in canciones:
 seleccion_label = tk.Label(
     frame_der,
     text="No has escogido ninguna canción",
-    font=("Arial", 22, "bold"),
+    font=("Arial", 18, "bold"),
     bg="lightgray",
     justify="center"
 )
 seleccion_label.pack(expand=True)
+
+try:
+    naoCancion = Image.open("src/selec_cancion.png")  # cambia por tu ruta
+    naoCancion = naoCancion.resize((400, 400), Image.ANTIALIAS)
+    foto2 = ImageTk.PhotoImage(naoCancion)
+
+    label_img2 = tk.Label(frame_der, image=foto2)
+    label_img2.image = foto2  # mantiene referencia
+    label_img2.pack(pady=20)
+except IOError:
+    print("No se encontró la segunda imagen")
+
 
 # --- ------------------------Frame seleccion -----------------------------
 
@@ -391,7 +409,8 @@ def preguntar_confirmacion():
 
 def preguntar_confirmacion_default():
     respuesta = tkMessageBox.askyesno(
-        "Al seleccionar esta opción, el robot NAO comenzará a moverse.\nPor favor, asegúrate de tener suficiente espacio libre alrededor del robot para evitar colisiones.\n\n",
+        "Al seleccionar esta opción, el robot NAO comenzará a moverse.",
+        u"Por favor, asegúrate de tener suficiente espacio libre alrededor del robot para evitar colisiones.\n\n"
         u"¿Deseas iniciar la rutina predeterminada?"  # usa u"" para admitir tildes y caracteres especiales
     )
     if respuesta:
@@ -407,8 +426,21 @@ def escoger_cancion(cancion):
     )
 
     # Aquí guardamos la ruta del archivo elegido (para NAO)
+    # Guardar ruta completa
     global cancion_elegida
-    cancion_elegida = cancion["archivo"]
+    ruta_completa = os.path.abspath(cancion["archivo"])
+    cancion_elegida = ruta_completa
+
+    print("🎵 Canción guardada:", cancion_elegida)
+
+def reproducir_cancion_local():
+    if cancion_elegida:
+        pygame.mixer.init()
+        pygame.mixer.music.load(cancion_elegida)
+        pygame.mixer.music.play()
+        print("🎶 Reproduciendo:", cancion_elegida)
+    else:
+        print("⚠️ No hay canción seleccionada.")
 
 def seleccionar_modo_rutina():
     mostrar_frame(frame_seleccion)
@@ -420,18 +452,18 @@ tk.Button(frame_inicio, text="Continuar",
 
 # ===BOTONES PARA AGREGAR CANCION ===
 tk.Button(frame_cancion, text="Agregar Canción", command=seleccionar_modo_rutina,
-          font=("Arial", 16, "bold"), bg="#2d89ef", fg="white").pack(pady=10)
+          font=("Arial", 20, "bold"), bg="#2d89ef", fg="white").pack(pady=10)
 tk.Button(frame_cancion, text="Atrás", command=volver,
-          font=("Arial", 16), bg="gray", fg="white").pack(pady=5)
+          font=("Arial", 20), bg="gray", fg="white").pack(pady=5)
 
 #== BOTONES PARA EJECUTAR SISTEMA ===
 tk.Button(frame_izq_seleccion, text="Iniciar rutina predeterminada", command=preguntar_confirmacion_default,
-          font=("Arial", 16, "bold"), bg="#2d89ef", fg="white").pack(pady=20)
+          font=("Arial", 20, "bold"), bg="#2d89ef", fg="white").pack(pady=20)
 
 tk.Button(frame_der_seleccion, text="Configurar mi rutina", command=mostrar_rutina_frame,
-          font=("Arial", 16, "bold"), bg="#2d89ef", fg="white").pack(pady=20)
+          font=("Arial", 20, "bold"), bg="#2d89ef", fg="white").pack(pady=20)
 tk.Button(frame_seleccion, text="Atrás", command=volver,
-          font=("Arial", 16), bg="gray", fg="white").pack(pady=5)
+          font=("Arial", 20), bg="gray", fg="white").pack(pady=5)
 
 # === BOTONES DE RUTINA PERSONALIZADA ===
 tk.Button(btns, text="Remover", command=lambda: remover_ejercicio(listbox, rutina),

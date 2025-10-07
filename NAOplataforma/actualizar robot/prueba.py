@@ -1,7 +1,8 @@
 # -*- coding: utf-8 -*-
 from naoqi import ALProxy
-ip = "192.168.137.115"
-port = 9559
+ip = "localhost"
+port = 60648
+
 
 try:
     motion = ALProxy("ALMotion", ip, port)
